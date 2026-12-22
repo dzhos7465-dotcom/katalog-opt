@@ -144,6 +144,20 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .card[data-dir="+1"]::after{left:14px;background:linear-gradient(100deg,var(--o1),var(--o2))}
 .card[data-dir="−1"]::after{right:14px;background:linear-gradient(100deg,var(--b1),var(--b2))}
 .card.ready::after{box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.slide{display:none;flex:1 1 100%;padding:4px 2px 2px}
+.list .slide,.dlg .slide{display:block}
+.slide input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;--v:0%}
+.slide input::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--o1),var(--o2)) 0/var(--v) 100% no-repeat,var(--line)}
+.slide input::-moz-range-track{height:10px;border-radius:999px;background:var(--line)}
+.slide input::-moz-range-progress{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--o1),var(--o2))}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 22%,#f3f8ff 45%,#d7e7ff);border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(6,15,31,.25),inset 0 -3px 6px rgba(29,100,242,.18);transition:transform .15s}
+.slide input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 22%,#f3f8ff 45%,#d7e7ff);border:1px solid #fff;box-shadow:0 4px 12px rgba(6,15,31,.25)}
+.slide input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.slide input:focus-visible{outline:none}.slide input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,122,47,.35),0 4px 12px rgba(6,15,31,.25)}
+.sl-read{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mute);margin-top:-4px}
+.sl-read b{color:var(--ink);font-weight:700}
+.sl-max{white-space:nowrap}
+.dlg .slide{margin-top:6px}.dlg .slide input{height:48px}
 .qty.pop,.step .add.pop{animation:pop .4s cubic-bezier(.22,1,.36,1)}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 32px);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;text-align:center;transition:opacity .4s}
 .toast.hide{opacity:0;pointer-events:none}
@@ -156,7 +170,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .list .txt{flex:1 1 220px}
 .list .price{margin:0}
 .list .step{margin:0;flex:0 0 auto}
-@media(max-width:520px){.list .pic{width:96px}.list .card{align-items:stretch}}
+@media(max-width:520px){.list .pic{width:92px;align-self:flex-start;aspect-ratio:1/1.05}.list .card{align-items:flex-start}}
 .tbl{border-radius:24px;overflow:hidden;padding:6px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -340,6 +354,12 @@ const stepper = p => { const n = st.cart[p.id]||0; return n
   ? `<div class="step"><button data-dec="${p.id}" aria-label="Меньше">−</button><input class="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${n}" data-qty="${p.id}" aria-label="Коробок: ${esc(p.name)}"><button data-inc="${p.id}" aria-label="Больше">+</button><span class="note">кор.</span></div>`
   : `<div class="step"><button class="add" data-inc="${p.id}">+ В заказ</button></div>`; };
 
+/* Ползунок количества — в «Списке» и в окне товара. max — сколько коробок помещается на шкале (по умолчанию 40) */
+const SL_MAX = 40;
+const slRead = (p, n) => n ? `<b>${n}</b> кор. · ${n*p.per} шт · <b>${rub(n*p.price*p.per)}</b>` : 'Потяните, чтобы выбрать коробки';
+const slider = p => { const n = st.cart[p.id]||0, mx = Math.max(p.max||SL_MAX, n);
+  return `<div class="slide"><input type="range" min="0" max="${mx}" step="1" value="${n}" data-sl="${p.id}" style="--v:${(n/mx*100).toFixed(2)}%" aria-label="Коробок: ${esc(p.name)}"><div class="sl-read"><span>${slRead(p,n)}</span><span class="sl-max">до ${mx}</span></div></div>`; };
+
 function visible(){
   const q = st.q.trim().toLowerCase();
   return PRODUCTS.filter(p => (st.cat==='Все'||p.cat===st.cat) && (!q || (p.name+' '+p.cat+' '+p.vol).toLowerCase().includes(q)));
@@ -358,7 +378,7 @@ function draw(){
     box.innerHTML = list.map(p => `<article class="card glass" data-id="${p.id}" style="${tint(p.color)}">
       <button class="pic" data-open="${p.id}" aria-label="Подробнее: ${esc(p.name)}">${pic(p)}</button>
       <div class="info"><div class="txt"><div class="cat">${esc(p.cat)}</div><button class="name" data-open="${p.id}">${esc(p.name)}</button><div class="pack">${esc(p.vol)} · ${p.per} шт в коробке</div></div>
-      <div class="price"><b>${rub(p.price*p.per)}</b><span>за коробку · ${rub(p.price)}/шт</span></div>${stepper(p)}</div></article>`).join('');
+      <div class="price"><b>${rub(p.price*p.per)}</b><span>за коробку · ${rub(p.price)}/шт</span></div>${stepper(p)}${slider(p)}</div></article>`).join('');
   }
   totals();
 }
@@ -375,9 +395,13 @@ function totals(){
   hot?.snapshot && hot.snapshot(() => ({cart:st.cart, view:st.view}));
 }
 
-function patch(id){ /* обновляет только блок количества у этого товара — без перерисовки всей сетки */
-  const p = byId[id]; let ok = false;
-  document.querySelectorAll(`#items [data-id="${CSS.escape(id)}"] .step, #items tr[data-id="${CSS.escape(id)}"] .step`).forEach(el => { el.outerHTML = stepper(p); ok = true; });
+function patch(id, keepSlider){ /* обновляет только количество у этого товара — без перерисовки всей сетки */
+  const p = byId[id], q = CSS.escape(id); let ok = false;
+  document.querySelectorAll(`#items [data-id="${q}"] .step`).forEach(el => { el.outerHTML = stepper(p); ok = true; });
+  if (!keepSlider) document.querySelectorAll(`#items [data-id="${q}"] .slide`).forEach(el => { el.outerHTML = slider(p); });
+  if ($('pd').open && $('pdBody').dataset.id === id) {
+    $('pdBody').querySelectorAll('.step').forEach(el => { el.outerHTML = stepper(p); });
+    if (!keepSlider) $('pdBody').querySelectorAll('.slide').forEach(el => { el.outerHTML = slider(p); }); }
   return ok; }
 function change(id, d){ st.cart[id] = Math.max(0, (st.cart[id]||0) + d); if (!st.cart[id]) delete st.cart[id]; save();
   if (patch(id)) totals(); else draw(); if ($('pd').open) openP(id); }
@@ -388,7 +412,8 @@ function openP(id){
   $('pdBody').innerHTML = `<div class="dlg"><div class="big">${pic(p)}</div><div class="body">
     <div class="cat">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><p style="margin:0">${esc(p.text)}</p>
     <dl class="spec"><dt>Объём</dt><dd>${esc(p.vol)}</dd><dt>В коробке</dt><dd>${p.per} шт</dd><dt>Цена за шт</dt><dd>${rub(p.price)}</dd><dt>За коробку</dt><dd>${rub(p.price*p.per)}</dd></dl>
-    ${stepper(p)}</div></div>`;
+    ${slider(p)}${stepper(p)}</div></div>`;
+  $('pdBody').dataset.id = id;
   if (!$('pd').open) $('pd').showModal();
 }
 
@@ -451,6 +476,21 @@ document.addEventListener('change', e => { if (e.target.matches('.qty')) setQty(
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('dragstart', e => { if (e.target.closest('#items .card')) e.preventDefault(); });
   document.addEventListener('click', e => { if (justSwiped && e.target.closest('#items .card')) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+/* Ползунок: живое обновление без перерисовки (чтобы не сбивать палец) */
+{ let last = {};
+  document.addEventListener('input', e => {
+    const r = e.target; if (!r.matches('[data-sl]')) return;
+    const id = r.dataset.sl, p = byId[id], n = +r.value;
+    if (n) st.cart[id] = n; else delete st.cart[id];
+    r.style.setProperty('--v', (n / r.max * 100).toFixed(2) + '%');
+    r.closest('.slide').querySelector('.sl-read span').innerHTML = slRead(p, n);
+    if (last[id] !== n) { last[id] = n; if (n % 5 === 0) { try { navigator.vibrate && navigator.vibrate(6); } catch(_){} } }
+    patch(id, true); totals();
+    clearTimeout(r._t); r._t = setTimeout(save, 250);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('[data-sl]')) { save(); patch(e.target.dataset.sl); } });
 }
 
 /* Подсказка о свайпе — один раз, на телефоне и планшете */
