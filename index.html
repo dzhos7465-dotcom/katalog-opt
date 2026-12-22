@@ -476,24 +476,24 @@ function orderText(){
   const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0), bx = L.reduce((a,l)=>a+l.n,0), pcs = L.reduce((a,l)=>a+l.n*l.p.per,0);
   const d = new Date(), z = n => String(n).padStart(2,'0'), when = `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`;
   const name = clean($('oName').value, 80), ph = phoneNorm($('oPhone').value) || clean($('oPhone').value, 20), addr = clean($('oAddr').value, 160), note = cleanNote($('oNote').value);
-  /* только обычные символы: эмодзи по ссылке wa.me на iPhone превращаются в ромбики с вопросом */
+  /* Эмодзи доходят целыми, только если вести сразу на api.whatsapp.com/send (через wa.me они ломаются) */
   const R = n => rub(n).replace(/\s/g, '\u00a0');                 /* сумма не разрывается на две строки */
   const LINE = '━━━━━━━━━━━━';
   return [
-    `*НОВЫЙ ЗАКАЗ* · ${SHOP}`,
-    when,
+    `🧾 *НОВЫЙ ЗАКАЗ* · ${SHOP}`,
+    `🕒 ${when}`,
     LINE,
-    '*Товары:*',
+    '📦 *Товары:*',
     ...L.map((l,i) => `*${i+1}. ${l.p.name}*, ${l.p.vol}\n      ${l.n}\u00a0кор. (${l.n*l.p.per}\u00a0шт) — *${R(l.sum)}*`),
     LINE,
-    `*ИТОГО: ${R(sum)}*`,
+    `💰 *ИТОГО: ${R(sum)}*`,
     `${boxW(bx)} · ${pcs}\u00a0шт · ${L.length} ${plural(L.length,'позиция','позиции','позиций')}`,
     LINE,
-    '*Покупатель:*',
-    `*${name}*`,
-    `Телефон: ${ph}`,
-    addr && `Адрес: ${addr}`,
-    note && `Комментарий: ${note.replace(/\n/g, '\n      ')}`
+    '👤 *Покупатель:*',
+    `🏪 *${name}*`,
+    `📞 ${ph}`,
+    addr && `📍 ${addr}`,
+    note && `💬 ${note.replace(/\n/g, '\n      ')}`
   ].filter(x => x !== false && x !== null && x !== undefined).join('\n');
 }
 function checkForm(){
@@ -510,10 +510,10 @@ function fillOrder(){
   $('lines').innerHTML = L.map(l => `<div><span>${esc(l.p.name)} × ${l.n}</span><b>${rub(l.sum)}</b></div>`).join('') + `<div><span>Итого</span><b>${rub(L.reduce((a,l)=>a+l.sum,0))}</b></div>`;
   const t = encodeURIComponent(orderText()), wa = $('wa');
   if (t.length > 6000) {   /* очень длинный заказ: открываем чат, а текст копируем — вставить одним нажатием */
-    wa.href = `https://wa.me/${PHONE}`; wa.dataset.long = '1';
+    wa.href = `https://api.whatsapp.com/send?phone=${PHONE}`; wa.dataset.long = '1';
     $('waNote').textContent = `Заказ большой: при нажатии текст скопируется — вставьте его в чат. WhatsApp продавца: ${PHONE_SHOW}`;
   } else {
-    wa.href = `https://wa.me/${PHONE}?text=${t}`; delete wa.dataset.long;
+    wa.href = `https://api.whatsapp.com/send?phone=${PHONE}&text=${t}`; delete wa.dataset.long;
     $('waNote').textContent = `Откроется WhatsApp с готовым текстом заказа — останется нажать «Отправить». Номер продавца: ${PHONE_SHOW}`;
   }
 }
