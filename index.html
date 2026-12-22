@@ -117,7 +117,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .chips button[aria-pressed=true]{background:linear-gradient(100deg,var(--b1),var(--b2));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(29,100,242,.3)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
-@media(min-width:1180px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+
 .card{border-radius:26px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;padding:8px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-3px)}}
 .pic{position:relative;border:0;padding:0;display:block;width:100%;aspect-ratio:1/0.92;border-radius:20px;overflow:hidden;overflow:clip;background:#eef5ff;background:radial-gradient(circle at 50% 42%,var(--p1) 0 28%,color-mix(in srgb,var(--c) 20%,var(--p2)) 75%,color-mix(in srgb,var(--c) 34%,var(--p2)))}
@@ -158,6 +158,33 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .sl-read b{color:var(--ink);font-weight:700}
 .sl-max{white-space:nowrap}
 .dlg .slide{margin-top:6px}.dlg .slide input{height:48px}
+
+/* Боковая панель заказа: только широкие экраны (планшет горизонтально, компьютер) */
+.opanel{display:none}
+@media(min-width:1000px){
+  #catalog{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+  .opanel{display:flex;flex-direction:column;position:sticky;top:16px;max-height:calc(100vh - 32px);border-radius:26px;padding:18px}
+  .opanel h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+  .slines{overflow:auto;flex:1;margin:0 -6px;padding:0 6px}
+  .sl{display:grid;grid-template-columns:44px minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sl img{width:44px;height:44px;object-fit:contain;border-radius:12px;background:radial-gradient(circle,#fff,#e6f0ff)}
+  .slt{display:flex;flex-direction:column;min-width:0}.slt .rowname{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slt span{font-size:12.5px;color:var(--mute)}.sl b{font-size:14px;white-space:nowrap}
+  .rm{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-size:18px;line-height:1}
+  .sempty{margin:8px 0 14px}
+  .sfoot{padding-top:12px}.srow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.srow b{font-size:22px}
+  .sfoot .meter{margin:8px 0 6px}
+  .sgo{margin-top:12px;width:100%;min-height:52px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--o1),var(--o2));color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(255,122,47,.35)}
+  .sgo:disabled{cursor:default;box-shadow:none;background:var(--glass);color:var(--ink);border:1.5px dashed var(--o1);font-weight:500}
+  .cart{display:none}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body{padding-bottom:30px}
+}
+@media(min-width:1500px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Ползунок в «Прайсе» */
+.tbl .slide{display:block;min-width:210px;padding-top:2px}
+td.ord{min-width:230px}
+@media(max-width:600px){.stack td.ord{padding-inline-start:10px}.stack td.ord::before{display:none}.tbl .slide{min-width:0}}
 .qty.pop,.step .add.pop{animation:pop .4s cubic-bezier(.22,1,.36,1)}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 32px);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;text-align:center;transition:opacity .4s}
 .toast.hide{opacity:0;pointer-events:none}
@@ -185,6 +212,7 @@ td .step{margin:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <main class="wrap" id="catalog">
+ <div class="cmain">
   <div class="bar">
     <h2>Каталог</h2>
     <div class="views glass" role="group" aria-label="Вид каталога">
@@ -199,6 +227,17 @@ td .step{margin:0}
   </div>
   <div id="items"></div>
   <p class="note" style="margin-top:16px">Цены — пример. Фото взяты с Озона для черновика.</p>
+ </div>
+ <aside class="opanel glass" id="side" aria-label="Ваш заказ">
+  <h3>Ваш заказ</h3>
+  <div class="slines" id="slines"></div>
+  <div class="sfoot">
+    <div class="srow"><span id="sboxes">0 коробок</span><b id="stotal">0 ₽</b></div>
+    <div class="meter"><i id="smeter"></i></div>
+    <div class="note" id="smin"></div>
+    <button class="sgo" data-act="checkout" id="scheck" disabled>Оформить</button>
+  </div>
+ </aside>
 </main>
 
 <style>
@@ -372,7 +411,7 @@ function draw(){
   if (st.view==='table') {
     box.className = 'scroll tbl glass';
     box.innerHTML = `<table class="stack"><thead><tr><th>Товар</th><th>Объём</th><th>В коробке</th><th>Цена за шт</th><th>За коробку</th><th>Заказ</th></tr></thead><tbody>${
-      list.map(p => `<tr data-id="${p.id}"><td><button class="rowname" data-open="${p.id}">${esc(p.name)}</button></td><td class="n">${esc(p.vol)}</td><td class="n">${p.per} шт</td><td class="n">${rub(p.price)}</td><td class="n"><b>${rub(p.price*p.per)}</b></td><td>${stepper(p)}</td></tr>`).join('')}</tbody></table>`;
+      list.map(p => `<tr data-id="${p.id}"><td><button class="rowname" data-open="${p.id}">${esc(p.name)}</button></td><td class="n">${esc(p.vol)}</td><td class="n">${p.per} шт</td><td class="n">${rub(p.price)}</td><td class="n"><b>${rub(p.price*p.per)}</b></td><td class="ord">${stepper(p)}${slider(p)}</td></tr>`).join('')}</tbody></table>`;
   } else {
     box.className = st.view;
     box.innerHTML = list.map(p => `<article class="card glass" data-id="${p.id}" style="${tint(p.color)}">
@@ -392,6 +431,13 @@ function totals(){
   $('checkout').disabled = sum < MIN_ORDER;
   $('checkout').textContent = sum < MIN_ORDER ? 'Ещё ' + rub(MIN_ORDER - sum) : 'Оформить';
   $('cart').classList.toggle('off', bx === 0);
+  /* Боковая панель заказа (планшет горизонтально и компьютер) */
+  $('slines').innerHTML = L.length ? L.map(l => `<div class="sl"><img src="${esc(l.p.img||'')}" alt=""><div class="slt"><button class="rowname" data-open="${l.p.id}">${esc(l.p.name)}</button><span>${boxW(l.n)} · ${l.n*l.p.per} шт</span></div><b>${rub(l.sum)}</b><button class="rm" data-rm="${l.p.id}" aria-label="Убрать ${esc(l.p.name)}">×</button></div>`).join('')
+    : '<p class="note sempty">Заказ пуст. Добавляйте коробки кнопкой «+ В заказ», ползунком или свайпом по карточке.</p>';
+  $('stotal').textContent = rub(sum); $('sboxes').textContent = boxW(bx);
+  $('smeter').style.width = Math.min(100, sum/MIN_ORDER*100) + '%';
+  $('smin').textContent = $('minmsg').textContent;
+  $('scheck').disabled = sum < MIN_ORDER; $('scheck').textContent = $('checkout').textContent;
   hot?.snapshot && hot.snapshot(() => ({cart:st.cart, view:st.view}));
 }
 
@@ -507,7 +553,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.dec) change(t.dataset.dec, -1);
   else if (t.dataset.open) openP(t.dataset.open);
   else if ('close' in t.dataset) t.closest('dialog').close();
-  else if (t.id==='checkout') { fillOrder(); $('od').showModal(); }
+  else if (t.dataset.rm) setQty(t.dataset.rm, 0);
+  else if (t.id==='checkout' || t.dataset.act==='checkout') { fillOrder(); $('od').showModal(); }
   else if (t.id==='clear') { st.cart = {}; save(); draw(); $('of').reset(); $('od').close(); }
   else if (t.id==='copy') navigator.clipboard.writeText(orderText()).then(()=>{t.textContent='Скопировано ✓'},()=>{t.textContent='Не удалось скопировать'});
   else if ((t.id==='wa'||t.id==='tg') && !$('of').reportValidity()) e.preventDefault();
