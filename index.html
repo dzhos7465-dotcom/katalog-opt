@@ -476,7 +476,7 @@ function orderText(){
   const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0), bx = L.reduce((a,l)=>a+l.n,0), pcs = L.reduce((a,l)=>a+l.n*l.p.per,0);
   const d = new Date(), z = n => String(n).padStart(2,'0'), when = `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`;
   const name = clean($('oName').value, 80), ph = phoneNorm($('oPhone').value) || clean($('oPhone').value, 20), addr = clean($('oAddr').value, 160), note = cleanNote($('oNote').value);
-  /* только обычные символы: эмодзи по ссылке wa.me на iPhone превращаются в «�» */
+  /* только обычные символы: эмодзи по ссылке wa.me на iPhone превращаются в ромбики с вопросом */
   const R = n => rub(n).replace(/\s/g, '\u00a0');                 /* сумма не разрывается на две строки */
   const LINE = '━━━━━━━━━━━━';
   return [
