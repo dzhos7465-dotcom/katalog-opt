@@ -118,9 +118,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1180px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
-.card{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;padding:8px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.card{border-radius:26px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;padding:8px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-3px)}}
-.pic{position:relative;border:0;padding:0;display:block;width:100%;aspect-ratio:1/0.92;border-radius:20px;overflow:hidden;background:#eef5ff;background:radial-gradient(circle at 50% 42%,var(--p1) 0 28%,color-mix(in srgb,var(--c) 20%,var(--p2)) 75%,color-mix(in srgb,var(--c) 34%,var(--p2)))}
+.pic{position:relative;border:0;padding:0;display:block;width:100%;aspect-ratio:1/0.92;border-radius:20px;overflow:hidden;overflow:clip;background:#eef5ff;background:radial-gradient(circle at 50% 42%,var(--p1) 0 28%,color-mix(in srgb,var(--c) 20%,var(--p2)) 75%,color-mix(in srgb,var(--c) 34%,var(--p2)))}
 .pic::after{content:"";position:absolute;width:34%;aspect-ratio:1;right:-8%;top:-8%;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--hi) 0 8%,var(--hi2) 30%,var(--bmid) 70%,var(--bwarm));border:1px solid var(--bline)}
 .pic img,.big img{position:relative;z-index:1;display:block;margin:0 auto;width:78%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(6,15,31,.2))}
 .info{padding:12px 8px 6px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -138,7 +138,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .card img{-webkit-user-drag:none;pointer-events:none}
 .card .qty{-webkit-user-select:text;user-select:text}
 .card.drag{transition:none;will-change:transform;z-index:3}
-.card.back{z-index:3}
+.card.settle{z-index:3}
 .card::after{content:attr(data-dir);position:absolute;top:14px;z-index:4;padding:6px 14px;border-radius:999px;font-weight:800;font-size:18px;color:#fff;pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s}
 .card.drag::after{opacity:var(--p,0);transform:scale(calc(.7 + .3 * var(--p,0)));transition:none}
 .card[data-dir="+1"]::after{left:14px;background:linear-gradient(100deg,var(--o1),var(--o2))}
@@ -427,9 +427,13 @@ document.addEventListener('change', e => { if (e.target.matches('.qty')) setQty(
     const ready = pr >= 1; if (ready !== sw.ready) { sw.ready = ready; card.classList.toggle('ready', ready); if (ready) buzz(); }
   };
   document.addEventListener('pointerdown', e => {
-    const card = e.target.closest('#items .card'); if (!card || e.target.closest('input') || (e.pointerType === 'mouse' && e.button)) return;
+    if (e.target.closest('input') || (e.pointerType === 'mouse' && e.button)) return;
+    let card = e.target.closest('#items .card');
+    if (!card && e.target.closest('#items')) card = [...document.querySelectorAll('#items .card')].find(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+    if (!card) return;
+    if (e.pointerType === 'mouse') e.preventDefault();   /* мышью: без выделения и перетаскивания */
     sw = {card, id: card.dataset.id, x: e.clientX, y: e.clientY, on: false, dx: 0, ready: false};
-  }, {passive: true});
+  });
   document.addEventListener('pointermove', e => {
     if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
     if (!sw.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
@@ -439,12 +443,13 @@ document.addEventListener('change', e => { if (e.target.matches('.qty')) setQty(
   const end = () => {
     if (!sw) return; const {card, id, dx, on, ready} = sw; sw = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (!on) return; justSwiped = true; setTimeout(() => justSwiped = false, 80);
-    card.classList.remove('drag', 'ready'); card.classList.add('back'); setTimeout(() => card.classList.remove('back'), 480); card.style.transform = ''; card.style.removeProperty('--p');   /* пружина назад — через transition */
+    card.classList.remove('drag', 'ready'); card.classList.add('settle'); setTimeout(() => card.classList.remove('settle'), 480); card.style.transform = ''; card.style.removeProperty('--p');   /* пружина назад — через transition */
     if (ready) { change(id, dx > 0 ? 1 : -1);
       const el = card.querySelector('.qty') || card.querySelector('.add'); if (el) { el.classList.add('pop'); }
     }
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dragstart', e => { if (e.target.closest('#items .card')) e.preventDefault(); });
   document.addEventListener('click', e => { if (justSwiped && e.target.closest('#items .card')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
