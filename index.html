@@ -132,7 +132,18 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .price span{font-size:13.5px;color:var(--mute)}
 .step{display:flex;align-items:center;gap:6px;margin-top:8px}
 .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--gline);background:var(--glass);font-size:22px;font-weight:500;color:var(--blue)}
-.step output{min-width:2.2em;text-align:center;font-weight:700;font-size:18px}
+.step .qty{width:3.2em;height:44px;text-align:center;font-weight:700;font-size:18px;border-radius:14px;border:1px solid var(--gline);background:var(--glass);padding:0}
+.step .qty:focus{border-color:var(--o1);outline:none;box-shadow:0 0 0 3px rgba(255,122,47,.25)}
+.card{touch-action:pan-y;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card img{-webkit-user-drag:none;pointer-events:none}
+.card .qty{-webkit-user-select:text;user-select:text}
+.card.drag{transition:none}
+.card[data-sw]::after{content:attr(data-sw);position:absolute;top:14px;z-index:4;padding:6px 14px;border-radius:999px;font-weight:800;font-size:18px;color:#fff;pointer-events:none}
+.card[data-sw="+1"]::after{left:14px;background:linear-gradient(100deg,var(--o1),var(--o2))}
+.card[data-sw="−1"]::after{right:14px;background:linear-gradient(100deg,var(--b1),var(--b2))}
+.card.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.03)}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 32px);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;text-align:center;transition:opacity .4s}
+.toast.hide{opacity:0;pointer-events:none}
 .step .add{flex:1;width:auto;height:46px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(100deg,var(--o1),var(--o2));color:#fff;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 8px 18px rgba(255,122,47,.3)}
 @media(max-width:520px){.wrap{padding:0 12px}.card{border-radius:22px;padding:6px}.pic{border-radius:17px}.name{font-size:15px}.price b{font-size:18px}.price span{font-size:12.5px}.info{padding:10px 6px 4px;gap:4px}.pack{font-size:13px}.views button{padding:8px 12px}}
 .list{display:flex;flex-direction:column;gap:12px}
@@ -323,7 +334,7 @@ const cats = ['Все', ...new Set(PRODUCTS.map(p => p.cat))];
 function drawChips(){ $('chips').innerHTML = cats.map(c => `<button data-c="${esc(c)}" aria-pressed="${c===st.cat}">${esc(c)}</button>`).join(''); }
 
 const stepper = p => { const n = st.cart[p.id]||0; return n
-  ? `<div class="step"><button data-dec="${p.id}" aria-label="Меньше">−</button><output>${n}</output><button data-inc="${p.id}" aria-label="Больше">+</button><span class="note">кор.</span></div>`
+  ? `<div class="step"><button data-dec="${p.id}" aria-label="Меньше">−</button><input class="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${n}" data-qty="${p.id}" aria-label="Коробок: ${esc(p.name)}"><button data-inc="${p.id}" aria-label="Больше">+</button><span class="note">кор.</span></div>`
   : `<div class="step"><button class="add" data-inc="${p.id}">+ В заказ</button></div>`; };
 
 function visible(){
@@ -341,7 +352,7 @@ function draw(){
       list.map(p => `<tr><td><button class="rowname" data-open="${p.id}">${esc(p.name)}</button></td><td class="n">${esc(p.vol)}</td><td class="n">${p.per} шт</td><td class="n">${rub(p.price)}</td><td class="n"><b>${rub(p.price*p.per)}</b></td><td>${stepper(p)}</td></tr>`).join('')}</tbody></table>`;
   } else {
     box.className = st.view;
-    box.innerHTML = list.map(p => `<article class="card glass" style="${tint(p.color)}">
+    box.innerHTML = list.map(p => `<article class="card glass" data-id="${p.id}" style="${tint(p.color)}">
       <button class="pic" data-open="${p.id}" aria-label="Подробнее: ${esc(p.name)}">${pic(p)}</button>
       <div class="info"><div class="txt"><div class="cat">${esc(p.cat)}</div><button class="name" data-open="${p.id}">${esc(p.name)}</button><div class="pack">${esc(p.vol)} · ${p.per} шт в коробке</div></div>
       <div class="price"><b>${rub(p.price*p.per)}</b><span>за коробку · ${rub(p.price)}/шт</span></div>${stepper(p)}</div></article>`).join('');
@@ -386,6 +397,44 @@ function fillOrder(){
   $('wa').href = `https://wa.me/${PHONE}?text=${t}`;
   $('tg').href = `https://t.me/share/url?url=%20&text=${t}`;
 }
+
+function setQty(id, n){ n = Math.max(0, Math.min(999, n|0)); if (n) st.cart[id] = n; else delete st.cart[id]; save(); draw(); if ($('pd').open) openP(id); }
+
+/* Ввод количества: нажал на цифру — вписал число */
+document.addEventListener('focusin', e => { if (e.target.matches('.qty')) setTimeout(() => e.target.select(), 0); });
+document.addEventListener('keydown', e => { if (e.target.matches('.qty') && e.key === 'Enter') e.target.blur(); });
+document.addEventListener('change', e => { if (e.target.matches('.qty')) setQty(e.target.dataset.qty, parseInt(e.target.value.replace(/\D/g,''),10) || 0); });
+
+/* Свайп по карточке: вправо +1 коробка, влево −1 */
+{ let sw = null, justSwiped = false;
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch(e){} };
+  document.addEventListener('pointerdown', e => {
+    const card = e.target.closest('#items .card'); if (!card || e.target.closest('input') || e.pointerType === 'mouse' && e.button) return;
+    sw = {card, id: card.dataset.id, x: e.clientX, y: e.clientY, on: false, dx: 0};
+  });
+  document.addEventListener('pointermove', e => {
+    if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) > 12) { sw.on = true; sw.card.classList.add('drag'); } else return; }
+    sw.dx = dx; const can = dx > 0 || (st.cart[sw.id]||0) > 0;
+    sw.card.style.transform = `translateX(${Math.max(-50, Math.min(50, dx * .45))}px)`;
+    if (Math.abs(dx) > 60 && can) sw.card.dataset.sw = dx > 0 ? '+1' : '−1'; else delete sw.card.dataset.sw;
+  });
+  const end = () => {
+    if (!sw) return; const {card, id, dx, on} = sw; sw = null;
+    card.classList.remove('drag'); card.style.transform = ''; delete card.dataset.sw;
+    if (!on) return; justSwiped = true; setTimeout(() => justSwiped = false, 80);
+    if (Math.abs(dx) > 60 && (dx > 0 || (st.cart[id]||0) > 0)) { buzz(); change(id, dx > 0 ? 1 : -1);
+      const c = document.querySelector(`#items .card[data-id="${CSS.escape(id)}"]`); if (c) c.classList.add('bump'); }
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (justSwiped && e.target.closest('#items .card')) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+/* Подсказка о свайпе — один раз, на телефоне и планшете */
+function hint(){ try { if (localStorage.getItem('opt-hint') || !matchMedia('(pointer:coarse)').matches) return; localStorage.setItem('opt-hint','1'); } catch(e){ return; }
+  const t = document.createElement('div'); t.className = 'toast glass'; t.textContent = 'Свайп по товару: вправо — +1 коробка, влево — −1'; document.body.appendChild(t);
+  setTimeout(() => t.classList.add('hide'), 4500); setTimeout(() => t.remove(), 5200); }
+new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { hint(); o.disconnect(); } }).observe($('items'));
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
