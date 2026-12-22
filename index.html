@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Чистый опт — бытовая химия оптом</title>
-<meta name="claude:search" content="Оптовый каталог бытовой химии в стиле «водное стекло»: светлый фон с голубыми и оранжевыми градиентами, стеклянные пузыри с фото товаров. Товары показываются плиткой, списком или прайсом, открываются крупной карточкой, заказ набирается коробками и уходит продавцу в WhatsApp или Telegram.">
-<meta name="description" content="Оптовый каталог бытовой химии для магазинов: Fairy, Ariel, Persil, Domestos и другие. Заказ коробками в WhatsApp или Telegram.">
+<meta name="claude:search" content="Оптовый каталог бытовой химии в стиле «водное стекло»: светлый фон с голубыми и оранжевыми градиентами, стеклянные пузыри с фото товаров. Товары показываются плиткой, списком или прайсом, открываются крупной карточкой, заказ набирается коробками и уходит продавцу в WhatsApp.">
+<meta name="description" content="Оптовый каталог бытовой химии для магазинов: Fairy, Ariel, Persil, Domestos и другие. Заказ коробками в WhatsApp.">
 <meta name="theme-color" content="#f2f6fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060f1f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,14 +15,14 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Чистый опт">
 <meta property="og:title" content="Чистый опт — бытовая химия оптом">
-<meta property="og:description" content="Каталог для магазинов. Выберите товар, укажите количество коробок и отправьте заказ в WhatsApp или Telegram.">
+<meta property="og:description" content="Каталог для магазинов. Выберите товар, укажите количество коробок и отправьте заказ в WhatsApp.">
 <meta property="og:url" content="https://dzhos7465-dotcom.github.io/katalog-opt/">
-<meta property="og:image" content="https://dzhos7465-dotcom.github.io/katalog-opt/preview.jpg">
+<meta property="og:image" content="https://dzhos7465-dotcom.github.io/katalog-opt/preview.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Бытовая химия оптом — витрина товаров">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://dzhos7465-dotcom.github.io/katalog-opt/preview.jpg">
+<meta name="twitter:image" content="https://dzhos7465-dotcom.github.io/katalog-opt/preview.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -91,7 +91,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
       <h1>Бытовая химия <span class="grad">оптом</span> для магазинов</h1>
       <p class="lead">Средства для посуды, стирки и уборки — коробками, по оптовой цене. Выберите товар, укажите количество и отправьте заказ: менеджер подтвердит наличие и время доставки.</p>
       <div class="facts">
-        <span class="glass"><b>от 10 000 ₽</b>минимальный заказ</span>
+        <span class="glass"><b>от 1 коробки</b>без минимальной суммы</span>
         <span class="glass"><b>коробками</b>от 4 до 24 шт</span>
         <span class="glass"><b>1–2 дня</b>доставка по городу</span>
       </div>
@@ -280,7 +280,8 @@ form input,form textarea{border:1px solid var(--line);border-radius:16px;padding
 .lines b{white-space:nowrap}
 .send{display:flex;flex-wrap:wrap;gap:8px}
 .send a,.send button{flex:1 1 150px;text-align:center;text-decoration:none;border:0;border-radius:999px;min-height:52px;display:flex;align-items:center;justify-content:center;font-weight:600}
-.wa{background:linear-gradient(100deg,var(--o1),var(--o2));color:#fff;box-shadow:0 8px 18px rgba(255,122,47,.3)}.tg{background:linear-gradient(100deg,var(--b1),var(--b2));color:#fff}.cp{background:var(--ld18);color:var(--blue)}
+.wa{flex-basis:100%!important;background:linear-gradient(100deg,var(--o1),var(--o2));color:#fff;box-shadow:0 8px 18px rgba(255,122,47,.3);font-size:17px}
+label.keep{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14px;color:var(--mute)}label.keep input{width:22px;height:22px;accent-color:var(--o1)}.cp{background:var(--ld18);color:var(--blue)}
 </style>
 <dialog id="pd"><button class="x" data-close aria-label="Закрыть">×</button><div id="pdBody"></div></dialog>
 <dialog id="od">
@@ -288,17 +289,17 @@ form input,form textarea{border:1px solid var(--line);border-radius:16px;padding
   <form id="of">
     <h3>Ваш заказ</h3>
     <div class="lines" id="lines"></div>
-    <label>Магазин или имя<input id="oName" autocomplete="organization" required></label>
-    <label>Телефон<input id="oPhone" type="tel" autocomplete="tel" required></label>
-    <label>Адрес доставки<input id="oAddr" autocomplete="street-address"></label>
-    <label>Комментарий<textarea id="oNote" rows="2"></textarea></label>
+    <label>Магазин или имя<input id="oName" autocomplete="organization" maxlength="80" placeholder="Например, магазин «Ромашка»" required></label>
+    <label>Ваш телефон<input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 900 123-45-67" required></label>
+    <label>Адрес доставки<input id="oAddr" autocomplete="street-address" maxlength="160" placeholder="Город, улица, дом"></label>
+    <label>Комментарий<textarea id="oNote" rows="2" maxlength="300" placeholder="Время доставки, пожелания"></textarea></label>
+    <label class="keep"><input type="checkbox" id="oKeep"> Запомнить мои данные на этом устройстве</label>
     <div class="send">
-      <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Отправить в WhatsApp</a>
-      <a class="tg" id="tg" href="#" target="_blank" rel="noopener">Отправить в Telegram</a>
-      <button type="button" class="cp" id="copy">Скопировать заказ</button>
+      <a class="wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">Отправить заказ в WhatsApp</a>
+      <button type="button" class="cp" id="copy">Скопировать текст</button>
       <button type="button" class="cp" id="clear">Очистить заказ</button>
     </div>
-    <p class="note">Заказ уйдёт продавцу сообщением: +7 900 000-00-00 (пример номера).</p>
+    <p class="note" id="waNote"></p>
   </form>
 </dialog>
 
@@ -311,8 +312,10 @@ form input,form textarea{border:1px solid var(--line);border-radius:16px;padding
    gel (бутыль с ручкой), spray (спрей), can (банка-туба).
    ФОТО: положите файл рядом со страницей (например img/fairy.jpg)
    и впишите в товар  img:'img/fairy.webp'  — фото заменит рисунок.     */
-const PHONE = '79000000000';
-const MIN_ORDER = 10000;
+const PHONE = '79640744942';           /* WhatsApp продавца: только цифры, с 7 в начале */
+const PHONE_SHOW = '+7 (964) 074-49-42';  /* как номер показывается покупателю */
+const SHOP = 'Чистый опт';
+const MIN_ORDER = 0;          /* минимальная сумма заказа в ₽; 0 — без минимума */
 const PRODUCTS = [
  {id:'fairy900', img:'img/fairy.webp', name:'Fairy «Апельсин и лимонник»', cat:'Посуда', vol:'900 мл', per:12, price:245, shape:'dish', color:'#f2a516',
   text:'Концентрированное средство для мытья посуды. Хорошо смывает жир даже в холодной воде, экономно расходуется.'},
@@ -426,18 +429,19 @@ function lines(){ return Object.entries(st.cart).filter(([id,n]) => n>0 && byId[
 function totals(){
   const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0), bx = L.reduce((a,l)=>a+l.n,0);
   $('total').textContent = rub(sum); $('boxes').textContent = boxW(bx);
-  $('meter').style.width = Math.min(100, sum/MIN_ORDER*100) + '%';
-  $('minmsg').textContent = sum >= MIN_ORDER ? 'Минимальный заказ набран' : 'Минимальный заказ — ' + rub(MIN_ORDER);
-  $('checkout').disabled = sum < MIN_ORDER;
-  $('checkout').textContent = sum < MIN_ORDER ? 'Ещё ' + rub(MIN_ORDER - sum) : 'Оформить';
+  $('meter').style.width = MIN_ORDER ? Math.min(100, sum/MIN_ORDER*100) + '%' : '0';
+  $('meter').parentElement.hidden = !MIN_ORDER; $('smeter').parentElement.hidden = !MIN_ORDER;
+  $('minmsg').textContent = !MIN_ORDER ? (bx ? `${L.length} ${plural(L.length,'позиция','позиции','позиций')} в заказе` : '') : sum >= MIN_ORDER ? 'Минимальный заказ набран' : 'Минимальный заказ — ' + rub(MIN_ORDER);
+  $('checkout').disabled = !bx || sum < MIN_ORDER;
+  $('checkout').textContent = MIN_ORDER && sum < MIN_ORDER ? 'Ещё ' + rub(MIN_ORDER - sum) : 'Оформить';
   $('cart').classList.toggle('off', bx === 0);
   /* Боковая панель заказа (планшет горизонтально и компьютер) */
   $('slines').innerHTML = L.length ? L.map(l => `<div class="sl"><img src="${esc(l.p.img||'')}" alt=""><div class="slt"><button class="rowname" data-open="${l.p.id}">${esc(l.p.name)}</button><span>${boxW(l.n)} · ${l.n*l.p.per} шт</span></div><b>${rub(l.sum)}</b><button class="rm" data-rm="${l.p.id}" aria-label="Убрать ${esc(l.p.name)}">×</button></div>`).join('')
     : '<p class="note sempty">Заказ пуст. Добавляйте коробки кнопкой «+ В заказ», ползунком или свайпом по карточке.</p>';
   $('stotal').textContent = rub(sum); $('sboxes').textContent = boxW(bx);
-  $('smeter').style.width = Math.min(100, sum/MIN_ORDER*100) + '%';
+  $('smeter').style.width = MIN_ORDER ? Math.min(100, sum/MIN_ORDER*100) + '%' : '0';
   $('smin').textContent = $('minmsg').textContent;
-  $('scheck').disabled = sum < MIN_ORDER; $('scheck').textContent = $('checkout').textContent;
+  $('scheck').disabled = !bx || sum < MIN_ORDER; $('scheck').textContent = $('checkout').textContent;
   hot?.snapshot && hot.snapshot(() => ({cart:st.cart, view:st.view}));
 }
 
@@ -463,18 +467,54 @@ function openP(id){
   if (!$('pd').open) $('pd').showModal();
 }
 
+/* ===== Текст заказа для WhatsApp: аккуратно, с разделами, жирным выделены главные строки ===== */
+const clean = (v, max) => String(v||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[*_~`]/g,'').replace(/\s+/g,' ').trim().slice(0, max);
+const cleanNote = v => String(v||'').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').replace(/[*_~`]/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0, 300);
+function phoneNorm(v){ let d = String(v||'').replace(/\D/g,''); if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if (d.length === 10) d = '7' + d;
+  return d.length === 11 && d[0] === '7' ? `+7 (${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7,9)}-${d.slice(9)}` : (d.length >= 10 && d.length <= 15 ? '+' + d : ''); }
+let orderNo = '';
+function newOrderNo(){ const d = new Date(), z = n => String(n).padStart(2,'0'); orderNo = `${z(d.getDate())}${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}`; }
 function orderText(){
-  const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0);
-  return ['Заказ из каталога', ...L.map((l,i)=>`${i+1}. ${l.p.name}, ${l.p.vol} — ${boxW(l.n)} (${l.n*l.p.per} шт) — ${rub(l.sum)}`),
-    `Итого: ${rub(sum)}`, '—', `Магазин: ${$('oName').value}`, `Телефон: ${$('oPhone').value}`,
-    $('oAddr').value && `Адрес: ${$('oAddr').value}`, $('oNote').value && `Комментарий: ${$('oNote').value}`].filter(Boolean).join('\n').replace('\n—\n','\n\n');
+  const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0), bx = L.reduce((a,l)=>a+l.n,0), pcs = L.reduce((a,l)=>a+l.n*l.p.per,0);
+  const d = new Date(), z = n => String(n).padStart(2,'0'), when = `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`;
+  const name = clean($('oName').value, 80), ph = phoneNorm($('oPhone').value) || clean($('oPhone').value, 20), addr = clean($('oAddr').value, 160), note = cleanNote($('oNote').value);
+  return [
+    `🧾 *Новый заказ № ${orderNo}*`,
+    `${SHOP} · ${when}`,
+    '',
+    '📦 *Товары*',
+    ...L.map((l,i) => `${i+1}. *${l.p.name}*, ${l.p.vol}\n     ${l.n} кор. × ${l.p.per} шт = ${l.n*l.p.per} шт — *${rub(l.sum)}*`),
+    '',
+    `💰 *Итого: ${rub(sum)}*`,
+    `${boxW(bx)} · ${pcs} шт · ${L.length} ${plural(L.length,'позиция','позиции','позиций')}`,
+    '',
+    '👤 *Покупатель*',
+    `🏪 ${name}`,
+    `📞 ${ph}`,
+    addr && `📍 ${addr}`,
+    note && `💬 ${note.replace(/\n/g, '\n     ')}`
+  ].filter(x => x !== false && x !== null && x !== undefined).join('\n');
 }
+function checkForm(){
+  const n = $('oName'), p = $('oPhone');
+  n.setCustomValidity(clean(n.value,80).length >= 2 ? '' : 'Укажите магазин или имя');
+  p.setCustomValidity(phoneNorm(p.value) ? '' : 'Укажите телефон, например +7 900 123-45-67');
+  return $('of').reportValidity();
+}
+const KEEP = 'opt-customer';
+function rememberCustomer(){ try { if ($('oKeep').checked) localStorage.setItem(KEEP, JSON.stringify({n:clean($('oName').value,80), p:clean($('oPhone').value,20), a:clean($('oAddr').value,160)})); else localStorage.removeItem(KEEP); } catch(_){} }
+function restoreCustomer(){ try { const c = JSON.parse(localStorage.getItem(KEEP)||'null'); if (c) { if (!$('oName').value) $('oName').value = c.n||''; if (!$('oPhone').value) $('oPhone').value = c.p||''; if (!$('oAddr').value) $('oAddr').value = c.a||''; $('oKeep').checked = true; } } catch(_){} }
 function fillOrder(){
   const L = lines();
   $('lines').innerHTML = L.map(l => `<div><span>${esc(l.p.name)} × ${l.n}</span><b>${rub(l.sum)}</b></div>`).join('') + `<div><span>Итого</span><b>${rub(L.reduce((a,l)=>a+l.sum,0))}</b></div>`;
-  const t = encodeURIComponent(orderText());
-  $('wa').href = `https://wa.me/${PHONE}?text=${t}`;
-  $('tg').href = `https://t.me/share/url?url=%20&text=${t}`;
+  const t = encodeURIComponent(orderText()), wa = $('wa');
+  if (t.length > 6000) {   /* очень длинный заказ: открываем чат, а текст копируем — вставить одним нажатием */
+    wa.href = `https://wa.me/${PHONE}`; wa.dataset.long = '1';
+    $('waNote').textContent = `Заказ большой: при нажатии текст скопируется — вставьте его в чат. WhatsApp продавца: ${PHONE_SHOW}`;
+  } else {
+    wa.href = `https://wa.me/${PHONE}?text=${t}`; delete wa.dataset.long;
+    $('waNote').textContent = `Откроется WhatsApp с готовым текстом заказа — останется нажать «Отправить». Номер продавца: ${PHONE_SHOW}`;
+  }
 }
 
 function setQty(id, n){ n = Math.max(0, Math.min(999, n|0)); if (n) st.cart[id] = n; else delete st.cart[id]; save();
@@ -554,10 +594,11 @@ document.addEventListener('click', e => {
   else if (t.dataset.open) openP(t.dataset.open);
   else if ('close' in t.dataset) t.closest('dialog').close();
   else if (t.dataset.rm) setQty(t.dataset.rm, 0);
-  else if (t.id==='checkout' || t.dataset.act==='checkout') { fillOrder(); $('od').showModal(); }
+  else if (t.id==='checkout' || t.dataset.act==='checkout') { newOrderNo(); restoreCustomer(); fillOrder(); $('od').showModal(); }
   else if (t.id==='clear') { st.cart = {}; save(); draw(); $('of').reset(); $('od').close(); }
   else if (t.id==='copy') navigator.clipboard.writeText(orderText()).then(()=>{t.textContent='Скопировано ✓'},()=>{t.textContent='Не удалось скопировать'});
-  else if ((t.id==='wa'||t.id==='tg') && !$('of').reportValidity()) e.preventDefault();
+  else if (t.id==='wa') { if (!checkForm()) { e.preventDefault(); return; } rememberCustomer();
+    if (t.dataset.long) { try { navigator.clipboard.writeText(orderText()); } catch(_){} } }
 });
 $('of').addEventListener('input', fillOrder);
 $('of').addEventListener('submit', e => e.preventDefault());
