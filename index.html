@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Чистый опт — бытовая химия оптом</title>
-<meta name="claude:search" content="Оптовый каталог бытовой химии в стиле «водное стекло»: светлый фон с голубыми и оранжевыми градиентами, стеклянные пузыри с фото товаров. Товары показываются плиткой, списком или прайсом, открываются крупной карточкой, заказ набирается коробками и уходит продавцу в WhatsApp.">
+<meta name="claude:search" content="Оптовый каталог бытовой химии в стиле «водное стекло»: светлый фон с голубыми и оранжевыми градиентами, стеклянные пузыри с фото товаров. Товары показываются плиткой, списком или прайсом, открываются крупной карточкой, у некоторых товаров прямо в карточке выбирается аромат или объём, заказ набирается коробками и уходит продавцу в WhatsApp.">
 <meta name="description" content="Оптовый каталог бытовой химии для магазинов: Fairy, Ariel, Persil, Domestos и другие. Заказ коробками в WhatsApp.">
 <meta name="theme-color" content="#f2f6fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060f1f" media="(prefers-color-scheme: dark)">
@@ -190,6 +190,18 @@ td.ord{min-width:230px}
 .toast.hide{opacity:0;pointer-events:none}
 .step .add{flex:1;width:auto;height:46px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(100deg,var(--o1),var(--o2));color:#fff;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 8px 18px rgba(255,122,47,.3)}
 @media(max-width:520px){.wrap{padding:0 12px}.card{border-radius:22px;padding:6px}.pic{border-radius:17px}.name{font-size:15px}.price b{font-size:18px}.price span{font-size:12.5px}.info{padding:10px 6px 4px;gap:4px}.pack{font-size:13px}.views button{padding:8px 12px}}
+.vopts{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:8px}
+.vopt{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;max-width:100%;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:13.5px;font-weight:600;line-height:1.15;text-align:start}
+.vopt::before{content:"";position:absolute;inset:-4px -3px}
+.vopt[aria-pressed=true]{background:linear-gradient(100deg,var(--b1),#2b86f5);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(29,100,242,.28)}
+:root[data-theme=dark] .vopt[aria-pressed=true]{color:#fff}
+.vopt-more{border-style:dashed;border-color:var(--blue);background:none;color:var(--blue)}
+.vopt-n{font-style:normal;font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#ffb35c;color:#3a1c00;flex:none}
+.vopt-n[hidden]{display:none}
+.vopts-big{margin:0}.vopts-big .vopt{min-height:44px;font-size:15px}.vopts-big img{width:32px;height:36px;object-fit:contain;margin:0 -2px 0 -6px;border-radius:10px;background:#eef5ff}
+.vswap .pic img{animation:vfade .3s ease-out}@keyframes vfade{from{opacity:.2;transform:scale(.94)}}
+.slt .vline{font-size:inherit;color:var(--ink)}
+@media(max-width:520px){.grid .vopt{font-size:13px;padding:5px 10px}.grid .vopts{gap:8px 5px}}
 .list{display:flex;flex-direction:column;gap:12px}
 .list .card{flex-direction:row;align-items:center;gap:6px}
 .list .pic{width:130px;flex:none}
@@ -226,7 +238,7 @@ td .step{margin:0}
     <div class="chips" id="chips"></div>
   </div>
   <div id="items"></div>
-  <p class="note" style="margin-top:16px">Цены — пример. Фото взяты с Озона для черновика.</p>
+  <p class="note" style="margin-top:16px">Цены — пример. Фото взяты из интернет-магазинов для черновика.</p>
  </div>
  <aside class="opanel glass" id="side" aria-label="Ваш заказ">
   <h3>Ваш заказ</h3>
@@ -311,7 +323,11 @@ label.keep{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-s
    dish (флакон), toilet (утёнок), jug (канистра), box (коробка),
    gel (бутыль с ручкой), spray (спрей), can (банка-туба).
    ФОТО: положите файл рядом со страницей (например img/fairy.jpg)
-   и впишите в товар  img:'img/fairy.webp'  — фото заменит рисунок.     */
+   и впишите в товар  img:'img/fairy.webp'  — фото заменит рисунок.
+   ВАРИАНТЫ (ароматы или объёмы): список vars. У варианта: id — свой, не повторяется
+   и потом не меняется; v — полное название аромата; s — короткое для кнопки;
+   если отличаются от товара — ещё img, vol, per, price. Для объёмов вместо v пишут только vol.
+   Первый вариант id не имеет: он берёт id товара.                       */
 const PHONE = '79640744942';           /* WhatsApp продавца: только цифры, с 7 в начале */
 const PHONE_SHOW = '+7 (964) 074-49-42';  /* как номер показывается покупателю */
 const SHOP = 'Чистый опт';
@@ -327,10 +343,17 @@ const PRODUCTS = [
   text:'Стиральный порошок для цветного белья, для машин-автоматов. Большая упаковка — популярна у семейных покупателей.'},
  {id:'persil13', img:'img/persil.webp', name:'Persil гель «Колор»', cat:'Стирка', vol:'1,3 л', per:8, price:520, shape:'gel', color:'#d6304a',
   text:'Жидкое средство для стирки цветного белья. Растворяется полностью, не оставляет разводов.'},
- {id:'lenor18', img:'img/lenor.webp', name:'Lenor кондиционер «Альпийские луга»', cat:'Стирка', vol:'1,8 л', per:6, price:380, shape:'gel', color:'#7a5bd6',
-  text:'Концентрированный кондиционер для белья. Мягкость и стойкий свежий аромат.'},
- {id:'proper1', img:'img/proper.webp', name:'Mr. Proper для полов и стен', cat:'Уборка', vol:'1 л', per:12, price:210, shape:'jug', color:'#2aa3a3',
-  text:'Универсальное моющее средство для полов, стен и кафеля. Разводится водой, не требует смывания.'},
+ {id:'lenor18', name:'Lenor кондиционер', cat:'Стирка', vol:'1,8 л', per:6, price:380, img:'img/lenor.webp',
+  text:'Концентрированный кондиционер для белья. Мягкость и стойкий свежий аромат.',
+  vars:[ {v:'Альпийские луга', s:'Луга'},
+   {id:'lenor124-orhideya', v:'Орхидея и ваниль', s:'Орхидея', vol:'1,24 л', img:'img/lenor-orhideya.webp'},
+   {id:'lenor124-vesna', v:'Пробуждение весны', s:'Весна', vol:'1,24 л', img:'img/lenor-vesna.webp'},
+   {id:'lenor124-vishnya', v:'Цветы вишни и шалфей', s:'Вишня', vol:'1,24 л', img:'img/lenor-vishnya.webp'},
+   {id:'lenor124-jasmin', v:'Рубиновый жасмин', s:'Жасмин', vol:'1,24 л', img:'img/lenor-jasmin.webp', price:395},
+   {id:'lenor124-buket', v:'Цветочный букет', s:'Букет', vol:'1,24 л', img:'img/lenor-buket.webp'} ]},
+ {id:'proper1', name:'Mr. Proper для полов и стен', cat:'Уборка', vol:'1 л', per:12, price:210, img:'img/proper.webp',
+  text:'Универсальное моющее средство для полов, стен и кафеля. Разводится водой, не требует смывания.',
+  vars:[ {vol:'1 л'}, {id:'proper1-15', vol:'1,5 л', per:8, price:290}, {id:'proper1-5', vol:'5 л', per:4, price:760} ]},
  {id:'muscle500', img:'img/muscle.webp', name:'Мистер Мускул для стёкол', cat:'Уборка', vol:'500 мл', per:12, price:160, shape:'spray', color:'#3bb0e8',
   text:'Спрей для окон, зеркал и стеклянных поверхностей. Без разводов, с распылителем.'},
  {id:'cillit750', img:'img/cillit.webp', name:'Cillit Bang «Антиналёт + блеск»', cat:'Сантехника', vol:'750 мл', per:12, price:290, shape:'spray', color:'#e2582a',
@@ -372,7 +395,24 @@ let theme = 'auto'; try { theme = localStorage.getItem('opt-theme') || 'auto'; }
 const applyTheme = () => { if (theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = theme; $('theme').textContent = THL[theme]; };
 applyTheme();
 $('theme').addEventListener('click', () => { theme = TH[(TH.indexOf(theme)+1)%3]; try { localStorage.setItem('opt-theme', theme); } catch(e){} applyTheme(); });
-const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+/* Варианты: каждый — отдельная позиция заказа. Первый сохраняет id товара, поэтому старые корзины не теряются */
+const SKUS = PRODUCTS.flatMap(g => { if (!g.vars) { g.skus = [g]; g.g = g; return [g]; }
+  g.skus = g.vars.map((v,i) => ({...g, id:g.id, ...v, name: v.v ? `${g.name} «${v.v}»` : g.name, lbl: v.s||v.v||v.vol, byVol: !v.v, g}));
+  g.sel = 0; return g.skus; });
+const byId = Object.fromEntries(SKUS.map(p => [p.id, p]));
+const cur = g => g.skus[g.sel||0];
+const nm = p => p.name + (p.byVol ? ', ' + p.vol : '');
+const vbadge = id => { const n = st.cart[id]||0; return `<i class="vopt-n" data-vn="${id}"${n?'':' hidden'}>${n}</i>`; };
+/* плашки вариантов; lim — сколько показать в узкой карточке, остальное под «ещё» */
+function vopts(p, lim, thumbs){ const all = p.g.skus; if (all.length < 2) return '';
+  let show = all; if (lim && all.length > lim + 1) { show = all.slice(0, lim); if (!show.includes(p)) show[lim-1] = p; }
+  const rest = all.length - show.length;
+  return `<div class="vopts${thumbs?' vopts-big':''}" role="group" aria-label="${p.byVol?'Объём':'Аромат'}">${show.map(x => `<button class="vopt" data-pick="${x.id}" aria-pressed="${x===p}">${thumbs&&!x.byVol?`<img src="${esc(x.img)}" alt="">`:''}<span>${esc(x.lbl)}</span>${vbadge(x.id)}</button>`).join('')}${rest?`<button class="vopt vopt-more" data-open="${p.id}">ещё ${rest}</button>`:''}</div>`; }
+function pick(id){ const p = byId[id]; p.g.sel = p.g.skus.indexOf(p);
+  const el = document.querySelector(`#items .card[data-g="${p.g.id}"]`);
+  if (el) { const t = document.createElement('template'); t.innerHTML = card(p.g); const nu = t.content.firstElementChild; nu.classList.add('vswap'); el.replaceWith(nu); }
+  if ($('pd').open) openP(id);
+  (($('pd').open ? $('pdBody') : document).querySelector(`[data-pick="${id}"]`))?.focus({preventScroll:true}); }
 
 /* Витрина в шапке: задний и передний ряд [id, относительная высота].
    Новые товары, которых нет в списках, сами встанут в передний ряд. */
@@ -404,8 +444,17 @@ const slider = p => { const n = st.cart[p.id]||0, mx = Math.max(p.max||SL_MAX, n
 
 function visible(){
   const q = st.q.trim().toLowerCase();
-  return PRODUCTS.filter(p => (st.cat==='Все'||p.cat===st.cat) && (!q || (p.name+' '+p.cat+' '+p.vol).toLowerCase().includes(q)));
+  const hit = p => !q || (p.name+' '+p.cat+' '+p.vol).toLowerCase().includes(q);
+  if (st.view==='table') return SKUS.filter(p => (st.cat==='Все'||p.cat===st.cat) && hit(p));
+  return PRODUCTS.filter(g => { if (st.cat!=='Все' && g.cat!==st.cat) return false; if (hit(cur(g))) return true;
+    const i = g.skus.findIndex(hit); if (i < 0) return false; g.sel = i; return true; });
 }
+
+function card(g){ const p = cur(g);
+  return `<article class="card glass" data-id="${p.id}" data-g="${g.id}" style="${tint(p.color)}">
+      <button class="pic" data-open="${p.id}" aria-label="Подробнее: ${esc(nm(p))}">${pic(p)}</button>
+      <div class="info"><div class="txt"><div class="cat">${esc(p.cat)}</div><button class="name" data-open="${p.id}">${esc(g.name)}</button><div class="pack">${esc(p.vol)} · ${p.per} шт в коробке</div>${vopts(p, st.view==='grid'?3:0)}</div>
+      <div class="price"><b>${rub(p.price*p.per)}</b><span>за коробку · ${rub(p.price)}/шт</span></div>${stepper(p)}${slider(p)}</div></article>`; }
 
 function draw(){
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===st.view));
@@ -417,16 +466,14 @@ function draw(){
       list.map(p => `<tr data-id="${p.id}"><td><button class="rowname" data-open="${p.id}">${esc(p.name)}</button></td><td class="n">${esc(p.vol)}</td><td class="n">${p.per} шт</td><td class="n">${rub(p.price)}</td><td class="n"><b>${rub(p.price*p.per)}</b></td><td class="ord">${stepper(p)}${slider(p)}</td></tr>`).join('')}</tbody></table>`;
   } else {
     box.className = st.view;
-    box.innerHTML = list.map(p => `<article class="card glass" data-id="${p.id}" style="${tint(p.color)}">
-      <button class="pic" data-open="${p.id}" aria-label="Подробнее: ${esc(p.name)}">${pic(p)}</button>
-      <div class="info"><div class="txt"><div class="cat">${esc(p.cat)}</div><button class="name" data-open="${p.id}">${esc(p.name)}</button><div class="pack">${esc(p.vol)} · ${p.per} шт в коробке</div></div>
-      <div class="price"><b>${rub(p.price*p.per)}</b><span>за коробку · ${rub(p.price)}/шт</span></div>${stepper(p)}${slider(p)}</div></article>`).join('');
+    box.innerHTML = list.map(card).join('');
   }
   totals();
 }
 
 function lines(){ return Object.entries(st.cart).filter(([id,n]) => n>0 && byId[id]).map(([id,n]) => ({p:byId[id], n, sum:byId[id].price*byId[id].per*n})); }
 function totals(){
+  document.querySelectorAll('[data-vn]').forEach(b => { const n = st.cart[b.dataset.vn]||0; b.hidden = !n; b.textContent = n; });
   const L = lines(), sum = L.reduce((a,l)=>a+l.sum,0), bx = L.reduce((a,l)=>a+l.n,0);
   $('total').textContent = rub(sum); $('boxes').textContent = boxW(bx);
   $('meter').style.width = MIN_ORDER ? Math.min(100, sum/MIN_ORDER*100) + '%' : '0';
@@ -436,7 +483,7 @@ function totals(){
   $('checkout').textContent = MIN_ORDER && sum < MIN_ORDER ? 'Ещё ' + rub(MIN_ORDER - sum) : 'Оформить';
   $('cart').classList.toggle('off', bx === 0);
   /* Боковая панель заказа (планшет горизонтально и компьютер) */
-  $('slines').innerHTML = L.length ? L.map(l => `<div class="sl"><img src="${esc(l.p.img||'')}" alt=""><div class="slt"><button class="rowname" data-open="${l.p.id}">${esc(l.p.name)}</button><span>${boxW(l.n)} · ${l.n*l.p.per} шт</span></div><b>${rub(l.sum)}</b><button class="rm" data-rm="${l.p.id}" aria-label="Убрать ${esc(l.p.name)}">×</button></div>`).join('')
+  $('slines').innerHTML = L.length ? L.map(l => `<div class="sl"><img src="${esc(l.p.img||'')}" alt=""><div class="slt"><button class="rowname" data-open="${l.p.id}">${esc(l.p.g.name)}</button><span>${l.p.lbl?`<b class="vline">${esc(l.p.lbl)}</b> · `:""}${boxW(l.n)} · ${l.n*l.p.per} шт</span></div><b>${rub(l.sum)}</b><button class="rm" data-rm="${l.p.id}" aria-label="Убрать ${esc(l.p.name)}">×</button></div>`).join('')
     : '<p class="note sempty">Заказ пуст. Добавляйте коробки кнопкой «+ В заказ», ползунком или свайпом по карточке.</p>';
   $('stotal').textContent = rub(sum); $('sboxes').textContent = boxW(bx);
   $('smeter').style.width = MIN_ORDER ? Math.min(100, sum/MIN_ORDER*100) + '%' : '0';
@@ -460,7 +507,7 @@ function openP(id){
   const p = byId[id];
   $('pd').style.cssText = tint(p.color);
   $('pdBody').innerHTML = `<div class="dlg"><div class="big">${pic(p)}</div><div class="body">
-    <div class="cat">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><p style="margin:0">${esc(p.text)}</p>
+    <div class="cat">${esc(p.cat)}</div><h3>${esc(p.g.name)}</h3>${vopts(p,0,true)}<p style="margin:0">${esc(p.text)}</p>
     <dl class="spec"><dt>Объём</dt><dd>${esc(p.vol)}</dd><dt>В коробке</dt><dd>${p.per} шт</dd><dt>Цена за шт</dt><dd>${rub(p.price)}</dd><dt>За коробку</dt><dd>${rub(p.price*p.per)}</dd></dl>
     ${slider(p)}${stepper(p)}</div></div>`;
   $('pdBody').dataset.id = id;
@@ -507,7 +554,7 @@ function rememberCustomer(){ try { if ($('oKeep').checked) localStorage.setItem(
 function restoreCustomer(){ try { const c = JSON.parse(localStorage.getItem(KEEP)||'null'); if (c) { if (!$('oName').value) $('oName').value = c.n||''; if (!$('oPhone').value) $('oPhone').value = c.p||''; if (!$('oAddr').value) $('oAddr').value = c.a||''; $('oKeep').checked = true; } } catch(_){} }
 function fillOrder(){
   const L = lines();
-  $('lines').innerHTML = L.map(l => `<div><span>${esc(l.p.name)} × ${l.n}</span><b>${rub(l.sum)}</b></div>`).join('') + `<div><span>Итого</span><b>${rub(L.reduce((a,l)=>a+l.sum,0))}</b></div>`;
+  $('lines').innerHTML = L.map(l => `<div><span>${esc(nm(l.p))} × ${l.n}</span><b>${rub(l.sum)}</b></div>`).join('') + `<div><span>Итого</span><b>${rub(L.reduce((a,l)=>a+l.sum,0))}</b></div>`;
   const t = encodeURIComponent(orderText()), wa = $('wa');
   if (t.length > 6000) {   /* очень длинный заказ: открываем чат, а текст копируем — вставить одним нажатием */
     wa.href = `https://api.whatsapp.com/send?phone=${PHONE}`; wa.dataset.long = '1';
@@ -592,6 +639,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.c) { st.cat = t.dataset.c; drawChips(); draw(); }
   else if (t.dataset.inc) change(t.dataset.inc, 1);
   else if (t.dataset.dec) change(t.dataset.dec, -1);
+  else if (t.dataset.pick) pick(t.dataset.pick);
   else if (t.dataset.open) openP(t.dataset.open);
   else if ('close' in t.dataset) t.closest('dialog').close();
   else if (t.dataset.rm) setQty(t.dataset.rm, 0);
@@ -605,7 +653,7 @@ $('of').addEventListener('input', fillOrder);
 $('of').addEventListener('submit', e => e.preventDefault());
 $('q').addEventListener('input', e => { st.q = e.target.value; draw(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target===d) d.close(); }));
-addEventListener('claude:export', e => e.detail.setRows('#items', PRODUCTS.map(p => ({'Товар':p.name,'Категория':p.cat,'Объём':p.vol,'В коробке':p.per+' шт','Цена за шт':rub(p.price),'За коробку':rub(p.price*p.per),'В заказе, коробок':String(st.cart[p.id]||0)}))));
+addEventListener('claude:export', e => e.detail.setRows('#items', SKUS.map(p => ({'Товар':p.name,'Категория':p.cat,'Объём':p.vol,'В коробке':p.per+' шт','Цена за шт':rub(p.price),'За коробку':rub(p.price*p.per),'В заказе, коробок':String(st.cart[p.id]||0)}))));
 
 const hot = window.claude?.hot;
 const start = d => { if (d && d.cart) { st.cart = d.cart; st.view = d.view||st.view; } drawChips(); draw(); };
